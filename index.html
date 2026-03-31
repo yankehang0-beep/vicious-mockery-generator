@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>恶毒嘲讽生成器 | Vicious Mockery Generator</title>
+  <meta name="description" content="D&D 5e 吟游诗人恶毒嘲讽随机生成器 / Random Bardic Insult Generator for D&D 5e">
+  <meta name="keywords" content="DND, D&D, 5e, Vicious Mockery, Bard, 吟游诗人, 恶毒嘲讽, TTRPG, 跑团">
+  <meta property="og:title" content="恶毒嘲讽生成器 | Vicious Mockery Generator">
+  <meta property="og:description" content="D&D 5e Bardic Insult Generator — 模板组合式随机嘲讽，不再重复">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎭</text></svg>">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Noto+Serif+SC:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-deep: #0d0d14;
+      --bg-mid: #151520;
+      --bg-card: #1a1a28;
+      --bg-card-hover: #1f1f30;
+      --border-subtle: rgba(196, 167, 231, 0.08);
+      --border-glow: rgba(196, 167, 231, 0.2);
+      --text-primary: #e8e0f0;
+      --text-secondary: #9890a8;
+      --text-muted: #5c5670;
+      --accent-purple: #c4a7e7;
+      --accent-rose: #ebbcba;
+      --accent-gold: #f6c177;
+      --accent-red: #eb6f92;
+      --accent-green: #9ccfd8;
+      --nat20: #f6c177;
+      --nat1: #eb6f92;
+    }
+
+    body {
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: 'Noto Serif SC', 'Crimson Text', Georgia, serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 背景氛围 */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background:
+        radial-gradient(ellipse 600px 400px at 20% 20%, rgba(196, 167, 231, 0.03), transparent),
+        radial-gradient(ellipse 500px 500px at 80% 80%, rgba(235, 188, 186, 0.02), transparent);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 40px 20px 60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* 语言切换 */
+    .lang-toggle {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 100;
+    }
+
+    .lang-toggle button {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-family: 'Crimson Text', serif;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.5px;
+    }
+
+    .lang-toggle button:hover {
+      border-color: var(--border-glow);
+      color: var(--text-primary);
+    }
+
+    /* 标题区 */
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+      padding-top: 20px;
+    }
+
+    .spell-school {
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-family: 'Cinzel', 'Noto Serif SC', serif;
+      font-size: clamp(28px, 6vw, 40px);
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-rose));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      font-family: 'Crimson Text', serif;
+      font-size: 14px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .spell-info {
+      margin-top: 16px;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .spell-tag {
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 4px 12px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    /* 施法按钮 */
+    .cast-section {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .cast-btn {
+      background: linear-gradient(135deg, #6c3baa, #9b59b6);
+      border: none;
+      color: #fff;
+      font-family: 'Noto Serif SC', serif;
+      font-size: 17px;
+      font-weight: 600;
+      padding: 16px 44px;
+      border-radius: 14px;
+      cursor: pointer;
+      letter-spacing: 2px;
+      transition: all 0.25s;
+      box-shadow: 0 4px 30px rgba(108, 59, 170, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cast-btn::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%; right: 0; bottom: 0;
+      width: 300%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+      transition: left 0.5s;
+    }
+
+    .cast-btn:hover::before { left: 100%; }
+
+    .cast-btn:hover {
+      box-shadow: 0 6px 40px rgba(108, 59, 170, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .cast-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 20px rgba(108, 59, 170, 0.3);
+    }
+
+    .cast-btn.rolling {
+      background: linear-gradient(135deg, #3a3a5c, #2a2a4c);
+      box-shadow: none;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* 结果卡片 */
+    .result-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 24px;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.4s, transform 0.4s;
+    }
+
+    .result-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .roll-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .d20-face {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cinzel', serif;
+      font-size: 22px;
+      font-weight: 900;
+      flex-shrink: 0;
+      transition: all 0.15s;
+      position: relative;
+    }
+
+    .d20-face.rolling-anim {
+      animation: diceShake 0.08s infinite alternate;
+    }
+
+    @keyframes diceShake {
+      from { transform: rotate(-3deg) scale(1.05); }
+      to { transform: rotate(3deg) scale(0.95); }
+    }
+
+    .roll-effect {
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .mockery-text {
+      font-size: 19px;
+      line-height: 1.8;
+      font-style: italic;
+      color: #f0e6ff;
+      padding: 16px 0 8px;
+      border-top: 1px solid var(--border-subtle);
+      word-break: break-word;
+    }
+
+    .mockery-text::before { content: '\201C'; }
+    .mockery-text::after { content: '\201D'; }
+
+    /* 复制按钮 */
+    .copy-btn {
+      background: none;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-family: 'Noto Serif SC', serif;
+      font-size: 12px;
+      padding: 5px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: all 0.2s;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--border-glow);
+      color: var(--text-secondary);
+    }
+
+    .copy-btn.copied {
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+    }
+
+    /* 历史 */
+    .history-section { margin-top: 8px; }
+
+    .history-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .history-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 10px 14px;
+      margin-bottom: 4px;
+      background: rgba(255,255,255,0.015);
+      border-radius: 10px;
+      transition: background 0.2s;
+      cursor: pointer;
+    }
+
+    .history-item:hover { background: rgba(255,255,255,0.03); }
+
+    .history-roll {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+      min-width: 24px;
+      text-align: center;
+    }
+
+    .history-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    /* 底部 */
+    footer {
+      text-align: center;
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .footer-spell {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.8;
+      font-style: italic;
+    }
+
+    .footer-links {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .footer-links a {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--accent-purple); }
+
+    /* nat20 特效 */
+    @keyframes nat20glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(246, 193, 119, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(246, 193, 119, 0.6); }
+    }
+
+    .result-card.nat20 {
+      border-color: rgba(246, 193, 119, 0.3);
+      animation: nat20glow 2s ease-in-out 2;
+    }
+
+    .result-card.nat1 {
+      border-color: rgba(235, 111, 146, 0.2);
+    }
+
+    /* 响应式 */
+    @media (max-width: 480px) {
+      .container { padding: 24px 16px 48px; }
+      .cast-btn { padding: 14px 32px; font-size: 16px; }
+      .result-card { padding: 20px; }
+      .mockery-text { font-size: 17px; }
+      .spell-info { gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="lang-toggle">
+  <button onclick="toggleLang()" id="langBtn">EN</button>
+</div>
+
+<div class="container">
+  <header>
+    <div class="spell-school" data-i18n="school">惑控系戏法</div>
+    <h1 data-i18n="title">恶毒嘲讽生成器</h1>
+    <p class="subtitle" data-i18n="subtitle">Vicious Mockery Generator</p>
+    <div class="spell-info">
+      <span class="spell-tag" data-i18n="tag1">施法时间：1 动作</span>
+      <span class="spell-tag" data-i18n="tag2">射程：60 尺</span>
+      <span class="spell-tag" data-i18n="tag3">构材：言语</span>
+    </div>
+  </header>
+
+  <div class="cast-section">
+    <button class="cast-btn" id="castBtn" onclick="cast()">
+      <span data-i18n="cast">🎭 施放恶毒嘲讽</span>
+    </button>
+  </div>
+
+  <div class="result-card" id="resultCard">
+    <div class="roll-row">
+      <div class="d20-face" id="d20Face">—</div>
+      <div class="roll-effect" id="rollEffect"></div>
+    </div>
+    <div class="mockery-text" id="mockeryText"></div>
+    <button class="copy-btn" id="copyBtn" onclick="copyMockery()" data-i18n="copy">复制嘲讽</button>
+  </div>
+
+  <div class="history-section" id="historySection" style="display:none">
+    <div class="history-label" data-i18n="history">往期嘲讽</div>
+    <div id="historyList"></div>
+  </div>
+
+  <footer>
+    <div class="footer-spell" data-i18n="footer">
+      1d4 心灵伤害 · 下次攻击检定减值 · 不需要材料成分只需要一张嘴
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/user/vicious-mockery-generator" target="_blank">GitHub</a>
+      <span style="color:var(--text-muted);font-size:12px">·</span>
+      <a href="#" onclick="showAbout();return false" data-i18n="about">关于</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+// ============================================================
+// 词库 / Word Banks
+// ============================================================
+
+const BANKS = {
+  zh: {
+    templates: [
+      "你的{bodyPart}比{creature}的{item}还{adj}！",
+      "我见过{place}里的{creature}，都比你{adj2}！",
+      "你{verb}的样子，活像一只{adj}的{creature}在{place}里{verb2}！",
+      "就算{creature}看到你的{bodyPart}，都会觉得自己{adj2}多了！",
+      "你的{item}散发着{place}底部{creature}的{adj}气息！",
+      "连{place}的{creature}都不屑用{bodyPart}碰你的{item}！",
+      "我宁可亲吻一只{adj}的{creature}的{bodyPart}，也不想再听你{verb}！",
+      "你{verb}的水平，大概和{creature}用{bodyPart}{verb2}差不多！",
+      "哪怕{place}里最{adj}的{creature}，{bodyPart}都比你的好看！",
+      "你看起来像是{creature}和{item}在{place}里的私生子！",
+      "我在{place}里{verb2}的时候踩到的东西，都比你{adj2}！",
+      "你的存在让{place}的{creature}都感到自己{adj2}了！",
+      "把你的{bodyPart}拿去给{creature}看，它都得{verb2}三天！",
+      "你{verb}时的表情，跟{place}里挣扎的{creature}一模一样！",
+      "{creature}闻了你的{item}之后选择了绝食！",
+      "你的{bodyPart}，是{adj}和{adj}在{place}里{verb2}后的产物！",
+      "我曾以为{place}里的{creature}已经够{adj}了——直到我遇见了你！",
+      "你用{item}遮住{bodyPart}也没用，{adj}的灵魂是藏不住的！",
+    ],
+    bodyParts: [
+      "脸", "头发", "鼻子", "耳朵", "脚趾", "腋下", "后脑勺",
+      "下巴", "眉毛", "肚脐", "膝盖窝", "牙缝", "脚后跟",
+      "发际线", "腮帮子", "手肘",
+    ],
+    creatures: [
+      "沼泽巨怪", "地精", "腐尸蛆虫", "下水道老鼠", "粪堆蟑螂",
+      "泥地蛞蝓", "腐烂僵尸", "洞穴蝙蝠", "恶臭食尸鬼", "癞皮狼",
+      "鼻涕怪", "沟渠水蛭", "泥沼蟾蜍", "垃圾堆秃鹫", "疥疮豺狼人",
+      "穴居灰泥怪", "退化鱼人", "腐烂蟑螂鼠",
+    ],
+    items: [
+      "裤衩", "袜子", "内裤", "抹布", "口水兜", "尿布",
+      "鞋垫", "围裙", "假发", "牙签", "痰盂", "搓脚石",
+      "缠脚布", "接灰盘", "呕吐袋",
+    ],
+    adj: [
+      "恶臭", "发霉", "腐烂", "黏糊糊", "令人作呕", "稀烂",
+      "干瘪", "浮肿", "溃烂", "长满疣的", "滴着脓的", "变质",
+      "馊掉的", "起皮的", "结痂的", "渗水的",
+    ],
+    adj2: [
+      "体面", "好看", "聪明", "优雅", "有教养", "赏心悦目",
+      "光彩照人", "仪表堂堂", "温文尔雅", "出类拔萃",
+    ],
+    places: [
+      "沼泽", "下水道", "粪坑", "垃圾场", "腐烂的地牢",
+      "发霉的墓穴", "恶臭的矿洞", "腐水沟", "堆肥场", "臭水塘",
+      "食尸鬼的厕所", "巨魔的腋窝", "深渊裂隙",
+    ],
+    verbs: [
+      "唱歌", "战斗", "施法", "走路", "说话", "吃东西", "思考",
+      "跳舞", "挥剑", "读书", "喝水", "呼吸",
+    ],
+    verbs2: [
+      "打滚", "挣扎", "蠕动", "干呕", "觅食", "爬行",
+      "哀嚎", "抽搐", "发呆", "溺水", "呕吐", "腐烂",
+    ],
+    rollEffects: {
+      nat20: "大成功！目标精神崩溃，开始质疑人生",
+      high: "目标被你的才华深深伤害了",
+      mid: "目标看起来有点不爽",
+      low: "目标完全不为所动，甚至打了个哈欠",
+      nat1: "大失败！你咬到了自己的舌头",
+    },
+    castText: "🎭 施放恶毒嘲讽",
+    rollingText: "正在编排...",
+    copyText: "复制嘲讽",
+    copiedText: "已复制！",
+  },
+
+  en: {
+    templates: [
+      "Your {bodyPart} is more {adj} than a {creature}'s {item}!",
+      "I've seen {creature}s in the {place} with more {adj2} than you!",
+      "You {verb} like a {adj} {creature} {verb2} in a {place}!",
+      "Even a {creature} would feel {adj2} next to your {bodyPart}!",
+      "Your {item} reeks of a {creature} rotting in a {place}!",
+      "Not even a {creature} from the {place} would touch your {item} with its {bodyPart}!",
+      "I'd rather kiss a {adj} {creature}'s {bodyPart} than hear you {verb} again!",
+      "You {verb} about as well as a {creature} can {verb2}!",
+      "Even the most {adj} {creature} in the {place} has a better {bodyPart} than you!",
+      "You look like the offspring of a {creature} and a {item} conceived in a {place}!",
+      "Things I've stepped on while {verb2} in the {place} were more {adj2} than you!",
+      "Your very existence makes every {creature} in the {place} feel {adj2}!",
+      "A {creature} saw your {bodyPart} and chose to {verb2} for three days straight!",
+      "I once thought {creature}s were the most {adj} things in the {place} — then I met you!",
+    ],
+    bodyParts: [
+      "face", "hair", "nose", "ears", "toes", "armpits", "chin",
+      "elbows", "eyebrows", "navel", "kneecaps", "teeth", "forehead",
+    ],
+    creatures: [
+      "swamp troll", "goblin", "sewer rat", "dung beetle", "cave slug",
+      "rotting zombie", "cave bat", "ghoul", "mangy wolf",
+      "ooze", "ditch leech", "bog toad", "carrion vulture", "gnoll",
+      "otyugh", "troglodyte",
+    ],
+    items: [
+      "undergarments", "socks", "loincloth", "dishrag", "bib", "diaper",
+      "boot insole", "apron", "wig", "spittoon", "chamber pot", "handkerchief",
+    ],
+    adj: [
+      "putrid", "moldy", "festering", "slimy", "revolting", "wretched",
+      "bloated", "oozing", "warty", "rancid", "crusty", "gangrenous",
+    ],
+    adj2: [
+      "dignified", "handsome", "intelligent", "elegant", "refined",
+      "charming", "radiant", "distinguished", "graceful", "presentable",
+    ],
+    places: [
+      "swamp", "sewer", "cesspit", "garbage heap", "rotting dungeon",
+      "moldy crypt", "stinking mineshaft", "compost pile", "outhouse",
+      "otyugh's latrine", "troll's armpit", "abyssal rift",
+    ],
+    verbs: [
+      "sing", "fight", "cast spells", "walk", "talk", "eat", "think",
+      "dance", "swing a sword", "read", "breathe",
+    ],
+    verbs2: [
+      "wallow", "writhe", "squirm", "retch", "scavenge", "crawl",
+      "wail", "convulse", "drown", "decompose",
+    ],
+    rollEffects: {
+      nat20: "NAT 20! Target has an existential crisis!",
+      high: "Target is deeply wounded by your eloquence!",
+      mid: "Target looks mildly annoyed.",
+      low: "Target is unimpressed. They yawn.",
+      nat1: "NAT 1! You bit your own tongue!",
+    },
+    castText: "🎭 Cast Vicious Mockery",
+    rollingText: "Composing...",
+    copyText: "Copy Insult",
+    copiedText: "Copied!",
+  },
+};
+
+const I18N = {
+  zh: {
+    school: "惑控系戏法",
+    title: "恶毒嘲讽生成器",
+    subtitle: "Vicious Mockery Generator",
+    tag1: "施法时间：1 动作",
+    tag2: "射程：60 尺",
+    tag3: "构材：言语",
+    cast: "🎭 施放恶毒嘲讽",
+    copy: "复制嘲讽",
+    history: "往期嘲讽",
+    footer: "1d4 心灵伤害 · 下次攻击检定减值 · 不需要材料成分只需要一张嘴",
+    about: "关于",
+  },
+  en: {
+    school: "Enchantment Cantrip",
+    title: "Vicious Mockery",
+    subtitle: "Bardic Insult Generator",
+    tag1: "Casting Time: 1 action",
+    tag2: "Range: 60 ft.",
+    tag3: "Components: V",
+    cast: "🎭 Cast Vicious Mockery",
+    copy: "Copy Insult",
+    history: "Past Insults",
+    footer: "1d4 psychic damage · Disadvantage on next attack roll · No material components, just a sharp tongue",
+    about: "About",
+  },
+};
+
+// ============================================================
+// 状态 / State
+// ============================================================
+
+let currentLang = "zh";
+let isRolling = false;
+let history = [];
+let currentMockery = "";
+
+// ============================================================
+// 核心逻辑 / Core Logic
+// ============================================================
+
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const rollD20 = () => Math.floor(Math.random() * 20) + 1;
+
+function generateMockery(lang) {
+  const bank = BANKS[lang];
+  const template = pick(bank.templates);
+  return template
+    .replace(/\{bodyPart\}/g, () => pick(bank.bodyParts))
+    .replace(/\{creature\}/g, () => pick(bank.creatures))
+    .replace(/\{item\}/g, () => pick(bank.items))
+    .replace(/\{adj\}/g, () => pick(bank.adj))
+    .replace(/\{adj2\}/g, () => pick(bank.adj2))
+    .replace(/\{place\}/g, () => pick(bank.places))
+    .replace(/\{verb\}/g, () => pick(bank.verbs))
+    .replace(/\{verb2\}/g, () => pick(bank.verbs2));
+}
+
+function getRollColor(r) {
+  if (r === 20) return "var(--nat20)";
+  if (r === 1) return "var(--nat1)";
+  if (r >= 15) return "var(--accent-green)";
+  if (r >= 10) return "var(--text-secondary)";
+  return "var(--accent-red)";
+}
+
+function getRollBg(r) {
+  if (r === 20) return "rgba(246, 193, 119, 0.12)";
+  if (r === 1) return "rgba(235, 111, 146, 0.12)";
+  if (r >= 15) return "rgba(156, 207, 216, 0.1)";
+  if (r >= 10) return "rgba(152, 144, 168, 0.1)";
+  return "rgba(235, 111, 146, 0.08)";
+}
+
+function getRollEffect(r, lang) {
+  const effects = BANKS[lang].rollEffects;
+  if (r === 20) return effects.nat20;
+  if (r >= 15) return effects.high;
+  if (r >= 10) return effects.mid;
+  if (r > 1) return effects.low;
+  return effects.nat1;
+}
+
+// ============================================================
+// 施法 / Cast
+// ============================================================
+
+function cast() {
+  if (isRolling) return;
+  isRolling = true;
+
+  const btn = document.getElementById("castBtn");
+  const card = document.getElementById("resultCard");
+  const d20 = document.getElementById("d20Face");
+
+  btn.classList.add("rolling");
+  btn.querySelector("[data-i18n]").textContent = BANKS[currentLang].rollingText;
+  d20.classList.add("rolling-anim");
+  card.classList.add("visible");
+  card.classList.remove("nat20", "nat1");
+
+  // 骰子滚动动画
+  let count = 0;
+  const interval = setInterval(() => {
+    const r = rollD20();
+    d20.textContent = r;
+    d20.style.color = getRollColor(r);
+    d20.style.background = getRollBg(r);
+    d20.style.border = `2px solid ${getRollColor(r)}`;
+    count++;
+    if (count > 10) {
+      clearInterval(interval);
+      finalizeCast();
+    }
+  }, 70);
+}
+
+function finalizeCast() {
+  const btn = document.getElementById("castBtn");
+  const d20 = document.getElementById("d20Face");
+  const effectEl = document.getElementById("rollEffect");
+  const textEl = document.getElementById("mockeryText");
+  const card = document.getElementById("resultCard");
+
+  const finalRoll = rollD20();
+  const finalMockery = generateMockery(currentLang);
+
+  d20.classList.remove("rolling-anim");
+  d20.textContent = finalRoll;
+  d20.style.color = getRollColor(finalRoll);
+  d20.style.background = getRollBg(finalRoll);
+  d20.style.border = `2px solid ${getRollColor(finalRoll)}`;
+
+  effectEl.textContent = getRollEffect(finalRoll, currentLang);
+  effectEl.style.color = getRollColor(finalRoll);
+  textEl.textContent = finalMockery;
+  currentMockery = finalMockery;
+
+  if (finalRoll === 20) card.classList.add("nat20");
+  if (finalRoll === 1) card.classList.add("nat1");
+
+  // 添加历史
+  history.unshift({ mockery: finalMockery, roll: finalRoll });
+  if (history.length > 20) history.pop();
+  renderHistory();
+
+  btn.classList.remove("rolling");
+  btn.querySelector("[data-i18n]").textContent = BANKS[currentLang].castText;
+  isRolling = false;
+}
+
+// ============================================================
+// 复制 / Copy
+// ============================================================
+
+function copyMockery() {
+  if (!currentMockery) return;
+  navigator.clipboard.writeText(currentMockery).then(() => {
+    const btn = document.getElementById("copyBtn");
+    btn.textContent = BANKS[currentLang].copiedText;
+    btn.classList.add("copied");
+    setTimeout(() => {
+      btn.textContent = BANKS[currentLang].copyText;
+      btn.classList.remove("copied");
+    }, 1500);
+  });
+}
+
+// ============================================================
+// 历史 / History
+// ============================================================
+
+function renderHistory() {
+  const section = document.getElementById("historySection");
+  const list = document.getElementById("historyList");
+
+  if (history.length <= 1) {
+    section.style.display = "none";
+    return;
+  }
+
+  section.style.display = "block";
+  list.innerHTML = history.slice(1).map((h) => `
+    <div class="history-item" onclick="navigator.clipboard.writeText('${h.mockery.replace(/'/g, "\\'")}')">
+      <span class="history-roll" style="color:${getRollColor(h.roll)}">${h.roll}</span>
+      <span class="history-text">${h.mockery}</span>
+    </div>
+  `).join("");
+}
+
+// ============================================================
+// 语言切换 / Language Toggle
+// ============================================================
+
+function toggleLang() {
+  currentLang = currentLang === "zh" ? "en" : "zh";
+  document.getElementById("langBtn").textContent = currentLang === "zh" ? "EN" : "中文";
+  document.documentElement.lang = currentLang === "zh" ? "zh-CN" : "en";
+
+  const texts = I18N[currentLang];
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    if (texts[key]) el.textContent = texts[key];
+  });
+
+  // 重置历史（因为语言变了词库也变了）
+  history = [];
+  renderHistory();
+  document.getElementById("resultCard").classList.remove("visible", "nat20", "nat1");
+}
+
+// ============================================================
+// 关于 / About
+// ============================================================
+
+function showAbout() {
+  const msg = currentLang === "zh"
+    ? "这是一个想不出词骂人的吟游诗人逼着AI给她弄的悲愤之作。\n\n模板组合式生成，不是固定列表随机抽，理论上可生成数十万条不重复嘲讽。\n\nMIT License"
+    : "Born from the fury of a bard who couldn't think of insults fast enough and forced an AI to build this.\n\nTemplate-based combinatorial generation, not a fixed list — theoretically hundreds of thousands of unique insults.\n\nMIT License";
+  alert(msg);
+}
+
+// ============================================================
+// 键盘快捷键 / Keyboard shortcut
+// ============================================================
+
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space" && !e.target.closest("input, textarea")) {
+    e.preventDefault();
+    cast();
+  }
+});
+</script>
+
+</body>
+</html>
